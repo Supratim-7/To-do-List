@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>To-Do List App</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 40px;
+    background-color: #f4f4f4;
+  }
+  h1 {
+    text-align: center;
+  }
+  #todo-form {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  #todo-input {
+    width: 300px;
+    padding: 8px;
+    font-size: 16px;
+  }
+  #add-btn {
+    padding: 8px 15px;
+    font-size: 16px;
+    margin-left: 10px;
+    cursor: pointer;
+  }
+  ul#todo-list {
+    list-style: none;
+    padding: 0;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  ul#todo-list li {
+    background: white;
+    margin: 5px 0;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    border-radius: 4px;
+    align-items: center;
+  }
+  ul#todo-list li.completed span {
+    text-decoration: line-through;
+    color: gray;
+  }
+  button.delete-btn {
+    background: transparent;
+    border: none;
+    color: red;
+    font-size: 18px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <h1>To-Do List</h1>
+  <form id="todo-form">
+    <input type="text" id="todo-input" placeholder="Add a new task..." />
+    <button type="submit" id="add-btn">Add</button>
+  </form>
+  <ul id="todo-list"></ul>
+
+<script>
+  const form = document.getElementById('todo-form');
+  const input = document.getElementById('todo-input');
+  const todoList = document.getElementById('todo-list');
+
+  // Load saved tasks from localStorage
+  let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+  function saveTasks() {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  }
+
+  function renderTasks() {
+    todoList.innerHTML = '';
+    tasks.forEach((task, index) => {
+      const li = document.createElement('li');
+      li.className = task.completed ? 'completed' : '';
+      // Task text span
+      const span = document.createElement('span');
+      span.textContent = task.text;
+      span.style.cursor = 'pointer';
+      span.addEventListener('click', () => {
+        tasks[index].completed = !tasks[index].completed;
+        saveTasks();
+        renderTasks();
+      });
+      li.appendChild(span);
+      // Delete button
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '×';
+      delBtn.className = 'delete-btn';
+      delBtn.addEventListener('click', () => {
+        tasks.splice(index, 1);
+        saveTasks();
+        renderTasks();
+      });
+      li.appendChild(delBtn);
+      todoList.appendChild(li);
+    });
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (text) {
+      tasks.push({ text, completed: false });
+      saveTasks();
+      renderTasks();
+      input.value = '';
+    }
+  });
+
+  renderTasks();
+</script>
+</body>
+</html>
